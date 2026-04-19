@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 07 — Introdução ao Flutter | LAMD 60445</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --flutter-blue: #0553B1;
+    --flutter-sky:  #54C5F8;
+    --dart-dark:    #00B4AB;
+    --dart-light:   #00D2C8;
+    --ink:          #0D1117;
+    --paper:        #F4F6FA;
+    --muted:        #6E7A8A;
+    --accent:       #FF6B35;
+    --code-bg:      #161B22;
+    --code-line:    #C9D1D9;
+    --slide-w:      1280px;
+    --slide-h:      720px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0A0C10;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  /* ── CONTROLS BAR ── */
+  #controls {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(10,12,16,0.95);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 10px 24px;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+  }
+  #controls button {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 6px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  #controls button:hover { background: rgba(85,197,248,0.15); border-color: var(--flutter-sky); }
+  #slide-counter {
+    color: rgba(255,255,255,0.4);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    min-width: 80px;
+    text-align: center;
+  }
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--flutter-sky), var(--dart-light));
+    transition: width .4s ease;
+    z-index: 1001;
+  }
+
+  /* ── SLIDE VIEWPORT ── */
+  #viewport {
+    width: var(--slide-w);
+    height: var(--slide-h);
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
+  }
+
+  /* ── SLIDE BASE ── */
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 1 — CAPA
+  ─────────────────────────────────────────────── */
+  #s1 {
+    background: var(--ink);
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 80px 100px;
+  }
+  #s1::before {
+    content: '';
+    position: absolute;
+    right: -80px; top: -80px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle at 60% 40%, rgba(85,197,248,0.18) 0%, transparent 65%),
+                radial-gradient(circle at 80% 80%, rgba(0,212,200,0.12) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  #s1 .flutter-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--flutter-sky);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0.7;
+  }
+  #s1 h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+    max-width: 700px;
+    margin-bottom: 8px;
+  }
+  #s1 h1 span { color: var(--flutter-sky); }
+  #s1 .subtitle {
+    font-size: 22px;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 56px;
+    font-weight: 300;
+  }
+  #s1 .meta-row {
+    display: flex;
+    gap: 40px;
+    align-items: center;
+  }
+  #s1 .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #s1 .meta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+  }
+  #s1 .meta-value {
+    font-size: 15px;
+    color: rgba(255,255,255,0.75);
+    font-weight: 500;
+  }
+  #s1 .divider-v {
+    width: 1px; height: 48px;
+    background: rgba(255,255,255,0.12);
+  }
+  /* decorative flutter diamond */
+  #s1 .diamonds {
+    position: absolute;
+    right: 120px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  #s1 .diamonds .d {
+    width: 0; height: 0;
+    filter: drop-shadow(0 0 24px rgba(85,197,248,0.4));
+  }
+  #s1 .d1 {
+    border-left: 90px solid transparent;
+    border-right: 90px solid transparent;
+    border-bottom: 90px solid #54C5F8;
+    margin-bottom: -2px;
+    opacity: 0.9;
+  }
+  #s1 .d2 {
+    border-left: 90px solid transparent;
+    border-right: 90px solid transparent;
+    border-top: 90px solid #0553B1;
+    margin-bottom: -2px;
+  }
+  #s1 .d3 {
+    border-left: 90px solid transparent;
+    border-right: 90px solid transparent;
+    border-bottom: 90px solid #00B4AB;
+    opacity: 0.6;
+  }
+  #s1 .d4 {
+    border-left: 90px solid transparent;
+    border-right: 90px solid transparent;
+    border-top: 90px solid #54C5F8;
+    opacity: 0.35;
+  }
+  #s1 .badge {
+    position: absolute;
+    bottom: 48px; right: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 2px;
+  }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 2 — AGENDA
+  ─────────────────────────────────────────────── */
+  #s2 {
+    background: var(--paper);
+    flex-direction: column;
+    padding: 64px 100px;
+  }
+  #s2 .slide-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--flutter-blue);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  #s2 h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 48px;
+  }
+  #s2 .agenda-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  #s2 .agenda-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  #s2 .agenda-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--flutter-sky);
+    background: rgba(85,197,248,0.1);
+    border-radius: 8px;
+    min-width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  #s2 .agenda-text strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  #s2 .agenda-text span {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  #s2 .time-bar {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  #s2 .time-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: rgba(5,83,177,0.08);
+    color: var(--flutter-blue);
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 3 — POR QUE FLUTTER
+  ─────────────────────────────────────────────── */
+  #s3 {
+    background: var(--ink);
+    flex-direction: row;
+    align-items: stretch;
+  }
+  #s3 .left-panel {
+    width: 420px;
+    flex-shrink: 0;
+    background: linear-gradient(160deg, #0D1F3C 0%, #061429 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 72px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  #s3 .left-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(85,197,248,0.15) 0%, transparent 70%);
+  }
+  #s3 .left-panel .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--flutter-sky);
+    opacity: 0.7;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  #s3 .left-panel h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 44px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.05;
+    margin-bottom: 24px;
+  }
+  #s3 .left-panel p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.7;
+  }
+  #s3 .right-panel {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: rgba(255,255,255,0.05);
+    padding: 0;
+  }
+  #s3 .fact-cell {
+    background: #0D1117;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 44px;
+    position: relative;
+    transition: background .3s;
+  }
+  #s3 .fact-cell:hover { background: #13181F; }
+  #s3 .fact-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+  #s3 .fact-stat {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--flutter-sky);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  #s3 .fact-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.5;
+  }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 4 — CONEXÃO COM O CURSO
+  ─────────────────────────────────────────────── */
+  #s4 {
+    background: #F8F9FB;
+    flex-direction: column;
+    padding: 60px 80px;
+  }
+  #s4 .slide-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--flutter-blue);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  #s4 h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 40px;
+  }
+  #s4 .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+  }
+  #s4 .flow-node {
+    flex: 1;
+    background: #fff;
+    border: 1.5px solid rgba(0,0,0,0.08);
+    border-radius: 14px;
+    padding: 20px 20px 16px;
+    position: relative;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+  }
+  #s4 .flow-node.highlight {
+    background: linear-gradient(135deg, #0553B1, #0A80D4);
+    border-color: #0553B1;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(5,83,177,0.25);
+  }
+  #s4 .flow-node .fn-lab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  #s4 .flow-node.highlight .fn-lab { color: rgba(255,255,255,0.6); }
+  #s4 .flow-node .fn-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  #s4 .flow-node.highlight .fn-title { color: #fff; }
+  #s4 .flow-node .fn-tech {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  #s4 .flow-node.highlight .fn-tech { color: rgba(255,255,255,0.65); }
+  #s4 .flow-arrow {
+    width: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(0,0,0,0.15);
+    font-size: 20px;
+  }
+  #s4 .bottom-note {
+    margin-top: 32px;
+    background: rgba(85,197,248,0.08);
+    border: 1px solid rgba(85,197,248,0.2);
+    border-radius: 10px;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  #s4 .bottom-note span {
+    font-size: 13px;
+    color: var(--flutter-blue);
+    line-height: 1.5;
+  }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 5 — ARQUITETURA DE WIDGETS
+  ─────────────────────────────────────────────── */
+  #s5 {
+    background: var(--ink);
+    flex-direction: column;
+    padding: 60px 80px;
+  }
+  #s5 .slide-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--flutter-sky);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  #s5 h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 36px;
+  }
+  #s5 .trees {
+    display: flex;
+    gap: 24px;
+    flex: 1;
+  }
+  #s5 .tree-col {
+    flex: 1;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+  }
+  #s5 .tree-col h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  #s5 .tree-col.stateless h3 { color: var(--flutter-sky); }
+  #s5 .tree-col.stateful h3 { color: var(--dart-light); }
+  #s5 .widget-node {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    position: relative;
+  }
+  #s5 .widget-node::before {
+    content: '';
+    position: absolute;
+    left: -20px; top: 50%;
+    width: 16px; height: 1px;
+    background: rgba(255,255,255,0.1);
+  }
+  #s5 .widget-node.root::before { display: none; }
+  #s5 .widget-node.lvl1 { margin-left: 24px; }
+  #s5 .widget-node.lvl2 { margin-left: 48px; }
+  #s5 .widget-node.sl { background: rgba(85,197,248,0.08); color: var(--flutter-sky); border: 1px solid rgba(85,197,248,0.15); }
+  #s5 .widget-node.sf { background: rgba(0,212,200,0.08); color: var(--dart-light); border: 1px solid rgba(0,212,200,0.15); }
+  #s5 .widget-node .badge {
+    margin-left: auto;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  #s5 .widget-node.sl .badge { background: rgba(85,197,248,0.15); color: var(--flutter-sky); }
+  #s5 .widget-node.sf .badge { background: rgba(0,212,200,0.15); color: var(--dart-light); }
+  #s5 .vs-divider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    width: 48px;
+  }
+  #s5 .vs-divider span {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.12);
+  }
+  #s5 .key-diff {
+    background: rgba(255,107,53,0.08);
+    border: 1px solid rgba(255,107,53,0.2);
+    border-radius: 10px;
+    padding: 12px 20px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+  }
+  #s5 .key-diff strong { color: var(--accent); }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 6 — STATE MANAGEMENT / setState
+  ─────────────────────────────────────────────── */
+  #s6 {
+    background: #0D1117;
+    flex-direction: row;
+    align-items: stretch;
+  }
+  #s6 .code-panel {
+    flex: 1;
+    padding: 52px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #s6 .slide-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--dart-light);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  #s6 h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 24px;
+  }
+  #s6 pre {
+    background: var(--code-bg);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 24px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--code-line);
+    overflow: hidden;
+  }
+  .kw { color: #FF7B72; }
+  .cl { color: #79C0FF; }
+  .fn { color: #D2A8FF; }
+  .st { color: #A5D6FF; }
+  .cm { color: #8B949E; font-style: italic; }
+  .nu { color: #FFA657; }
+
+  #s6 .explain-panel {
+    width: 380px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.02);
+    border-left: 1px solid rgba(255,255,255,0.06);
+    padding: 52px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+  #s6 .explain-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  #s6 .explain-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(0,212,200,0.15);
+    color: var(--dart-light);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  #s6 .explain-text strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  #s6 .explain-text p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.6;
+  }
+  #s6 .warn-box {
+    background: rgba(255,107,53,0.08);
+    border: 1px solid rgba(255,107,53,0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+  #s6 .warn-box strong { color: var(--accent); }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 7 — HTTP / ASYNC
+  ─────────────────────────────────────────────── */
+  #s7 {
+    background: var(--paper);
+    flex-direction: column;
+    padding: 56px 80px;
+  }
+  #s7 .slide-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--flutter-blue);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  #s7 h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 36px;
+  }
+  #s7 .async-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 32px;
+  }
+  #s7 .async-box {
+    flex: 1;
+    background: #fff;
+    border: 1.5px solid rgba(0,0,0,0.07);
+    border-radius: 12px;
+    padding: 18px 20px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  #s7 .async-box .ab-icon { font-size: 26px; margin-bottom: 8px; }
+  #s7 .async-box .ab-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--flutter-blue);
+    margin-bottom: 4px;
+  }
+  #s7 .async-box .ab-sub { font-size: 12px; color: var(--muted); }
+  #s7 .async-arrow {
+    font-size: 20px;
+    color: rgba(0,0,0,0.15);
+    margin: 0 10px;
+    flex-shrink: 0;
+  }
+  #s7 .states-row {
+    display: flex;
+    gap: 16px;
+  }
+  #s7 .state-card {
+    flex: 1;
+    border-radius: 12px;
+    padding: 16px 20px;
+    border: 1.5px solid;
+  }
+  #s7 .state-card.waiting {
+    background: rgba(255,193,7,0.06);
+    border-color: rgba(255,193,7,0.2);
+  }
+  #s7 .state-card.error {
+    background: rgba(220,53,69,0.06);
+    border-color: rgba(220,53,69,0.2);
+  }
+  #s7 .state-card.done {
+    background: rgba(40,167,69,0.06);
+    border-color: rgba(40,167,69,0.2);
+  }
+  #s7 .state-card .sc-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  #s7 .state-card.waiting .sc-title { color: #D4A017; }
+  #s7 .state-card.error .sc-title { color: #DC3545; }
+  #s7 .state-card.done .sc-title { color: #28A745; }
+  #s7 .state-card .sc-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink);
+    background: rgba(0,0,0,0.04);
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+  }
+  #s7 .state-card .sc-desc { font-size: 12px; color: var(--muted); }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 8 — ARQUITETURA DA SOLUÇÃO
+  ─────────────────────────────────────────────── */
+  #s8 {
+    background: var(--ink);
+    flex-direction: column;
+    padding: 56px 80px;
+  }
+  #s8 .slide-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--flutter-sky);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  #s8 h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 36px;
+  }
+  #s8 .arch-diagram {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    flex: 1;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  #s8 .arch-layer {
+    flex: 1;
+    padding: 28px 24px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #s8 .arch-layer:last-child { border-right: none; }
+  #s8 .layer-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  #s8 .layer-title.ui { color: var(--flutter-sky); }
+  #s8 .layer-title.service { color: var(--dart-light); }
+  #s8 .layer-title.network { color: var(--accent); }
+  #s8 .layer-title.backend { color: #C8A8FF; }
+  #s8 .arch-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+  }
+  #s8 .arch-item.ui { border-color: rgba(85,197,248,0.2); color: var(--flutter-sky); }
+  #s8 .arch-item.service { border-color: rgba(0,212,200,0.2); color: var(--dart-light); }
+  #s8 .arch-item.network { border-color: rgba(255,107,53,0.2); color: var(--accent); }
+  #s8 .arch-item.backend { border-color: rgba(200,168,255,0.2); color: #C8A8FF; }
+  #s8 .ref-note {
+    margin-top: 20px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.2);
+    font-style: italic;
+    text-align: right;
+  }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 9 — ROTEIRO / ATIVIDADES
+  ─────────────────────────────────────────────── */
+  #s9 {
+    background: #F8F9FB;
+    flex-direction: column;
+    padding: 56px 80px;
+  }
+  #s9 .slide-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--flutter-blue);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  #s9 h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 36px;
+  }
+  #s9 .activities {
+    display: flex;
+    gap: 16px;
+    flex: 1;
+  }
+  #s9 .act-card {
+    flex: 1;
+    background: #fff;
+    border: 1.5px solid rgba(0,0,0,0.07);
+    border-radius: 14px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+  #s9 .act-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  #s9 .act-card:nth-child(1)::before { background: var(--flutter-sky); }
+  #s9 .act-card:nth-child(2)::before { background: var(--dart-light); }
+  #s9 .act-card:nth-child(3)::before { background: var(--flutter-blue); }
+  #s9 .act-card:nth-child(4)::before { background: var(--accent); }
+  #s9 .act-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  #s9 .act-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  #s9 .act-items { flex: 1; }
+  #s9 .act-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  #s9 .act-item::before { content: '›'; flex-shrink: 0; color: var(--muted); }
+  #s9 .act-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-top: 12px;
+  }
+  #s9 .act-badge.easy { background: rgba(40,167,69,0.1); color: #28A745; }
+  #s9 .act-badge.med { background: rgba(255,193,7,0.12); color: #B8860B; }
+  #s9 .act-badge.hard { background: rgba(220,53,69,0.08); color: #DC3545; }
+  #s9 .act-badge.challenge { background: rgba(255,107,53,0.1); color: var(--accent); }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 10 — AVALIAÇÃO / ENTREGA
+  ─────────────────────────────────────────────── */
+  #s10 {
+    background: var(--ink);
+    flex-direction: row;
+    align-items: stretch;
+  }
+  #s10 .left {
+    width: 380px;
+    flex-shrink: 0;
+    background: linear-gradient(160deg, #1A0533 0%, #0D1117 100%);
+    border-right: 1px solid rgba(255,255,255,0.06);
+    padding: 64px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #s10 .left .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #C8A8FF;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  #s10 .left h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 24px;
+    line-height: 1.05;
+  }
+  #s10 .left p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.7;
+  }
+  #s10 .right {
+    flex: 1;
+    padding: 52px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+  #s10 .rubric-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 14px 20px;
+  }
+  #s10 .rubric-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    min-width: 72px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  #s10 .rubric-row:nth-child(1) .rubric-pct { color: var(--flutter-sky); }
+  #s10 .rubric-row:nth-child(2) .rubric-pct { color: var(--flutter-sky); }
+  #s10 .rubric-row:nth-child(3) .rubric-pct { color: var(--dart-light); }
+  #s10 .rubric-row:nth-child(4) .rubric-pct { color: var(--accent); }
+  #s10 .rubric-row:nth-child(5) .rubric-pct { color: #C8A8FF; }
+  #s10 .rubric-divider { width: 1px; height: 40px; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+  #s10 .rubric-text strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  #s10 .rubric-text span { font-size: 12px; color: rgba(255,255,255,0.35); }
+  #s10 .rubric-bar {
+    margin-left: auto;
+    flex-shrink: 0;
+    width: 80px;
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  #s10 .rubric-bar-fill { height: 100%; border-radius: 3px; }
+  #s10 .rubric-row:nth-child(1) .rubric-bar-fill { width: 15%; background: var(--flutter-sky); }
+  #s10 .rubric-row:nth-child(2) .rubric-bar-fill { width: 20%; background: var(--flutter-sky); }
+  #s10 .rubric-row:nth-child(3) .rubric-bar-fill { width: 25%; background: var(--dart-light); }
+  #s10 .rubric-row:nth-child(4) .rubric-bar-fill { width: 20%; background: var(--accent); }
+  #s10 .rubric-row:nth-child(5) .rubric-bar-fill { width: 20%; background: #C8A8FF; }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 11 — REFLEXÃO
+  ─────────────────────────────────────────────── */
+  #s11 {
+    background: #F8F9FB;
+    flex-direction: column;
+    padding: 56px 80px;
+  }
+  #s11 .slide-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--flutter-blue);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  #s11 h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 32px;
+  }
+  #s11 .questions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    flex: 1;
+  }
+  #s11 .q-card {
+    background: #fff;
+    border: 1.5px solid rgba(0,0,0,0.07);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  #s11 .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--flutter-blue);
+    background: rgba(5,83,177,0.08);
+    border-radius: 6px;
+    min-width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  #s11 .q-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  #s11 .q-text strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 3px; }
+
+  /* ───────────────────────────────────────────────
+     SLIDE 12 — ENCERRAMENTO
+  ─────────────────────────────────────────────── */
+  #s12 {
+    background: var(--ink);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  #s12::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 25% 50%, rgba(85,197,248,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 75% 50%, rgba(0,180,171,0.10) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  #s12 .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  #s12 h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 16px;
+    line-height: 1.1;
+  }
+  #s12 h2 span { color: var(--flutter-sky); }
+  #s12 p {
+    font-size: 17px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 56px;
+    max-width: 600px;
+  }
+  #s12 .cmd-block {
+    background: var(--code-bg);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 20px 40px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    color: var(--flutter-sky);
+    margin-bottom: 48px;
+    display: inline-block;
+  }
+  #s12 .cmd-block .prompt { color: rgba(255,255,255,0.2); margin-right: 12px; }
+  #s12 .refs {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #s12 .ref-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 6px 16px;
+    border-radius: 100px;
+  }
+
+  /* ── TRANSITIONS ── */
+  .slide { opacity: 0; transform: translateY(16px); transition: opacity .4s ease, transform .4s ease; }
+  .slide.active { opacity: 1; transform: translateY(0); }
+
+  /* ── PRESENTER NOTES TOGGLE ── */
+  #notes-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 500;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 60px;
+  }
+  #notes-overlay.visible { display: flex; }
+  #notes-box {
+    background: #1C1C1E;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 28px 36px;
+    max-width: 900px;
+    width: 90%;
+  }
+  #notes-box h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--flutter-sky);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  #notes-box p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+  }
+
+  /* ── KEYBOARD HINT ── */
+  #key-hint {
+    position: fixed;
+    top: 16px; right: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.15);
+    display: flex;
+    gap: 12px;
+  }
+  #key-hint kbd {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font: inherit;
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<div id="key-hint">
+  <span><kbd>←</kbd><kbd>→</kbd> navegar</span>
+  <span><kbd>N</kbd> notas</span>
+  <span><kbd>F</kbd> fullscreen</span>
+</div>
+
+<div id="viewport">
+
+  <!-- SLIDE 1 — CAPA -->
+  <div class="slide active" id="s1" data-notes="Apresente o Lab 07 como a conexão entre tudo que foi construído nas unidades anteriores e o cliente final. Enfatize que o Flutter não é uma tecnologia isolada — é a camada de apresentação de um sistema distribuído real.">
+    <div class="flutter-logo">LAMD 60445 — Unidade 4 — Lab 07</div>
+    <h1>Introdução ao <span>Flutter</span></h1>
+    <div class="subtitle">Fundamentos e Primeira Aplicação Distribuída</div>
+    <div class="meta-row">
+      <div class="meta-item">
+        <span class="meta-label">Professores</span>
+        <span class="meta-value">Cleiton Silva e Cristiano Neto</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="meta-item">
+        <span class="meta-label">Curso</span>
+        <span class="meta-value">Engenharia de Software — PUC Minas</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="meta-item">
+        <span class="meta-label">Carga Horária</span>
+        <span class="meta-value">2 h/a — Presencial</span>
+      </div>
+    </div>
+    <div class="diamonds">
+      <div class="d d1"></div>
+      <div class="d d2"></div>
+      <div class="d d3"></div>
+      <div class="d d4"></div>
+    </div>
+    <div class="badge">PUC Minas · 1º Semestre 2026</div>
+  </div>
+
+  <!-- SLIDE 2 — AGENDA -->
+  <div class="slide" id="s2" data-notes="Apresente a estrutura da aula. As atividades 4.1 a 4.3 são guiadas em conjunto. A 4.4 é individual e avaliada. Reserve os últimos 15 minutos para as questões de reflexão coletiva.">
+    <div class="slide-label">Agenda da aula</div>
+    <h2>O que faremos hoje</h2>
+    <div class="agenda-grid">
+      <div class="agenda-item">
+        <div class="agenda-num">01</div>
+        <div class="agenda-text">
+          <strong>Contextualização</strong>
+          <span>Por que Flutter? Conexão com os labs anteriores e com sistemas distribuídos.</span>
+        </div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">02</div>
+        <div class="agenda-text">
+          <strong>Fundamentos Teóricos</strong>
+          <span>Arquitetura de widgets, StatelessWidget vs. StatefulWidget, setState.</span>
+        </div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">03</div>
+        <div class="agenda-text">
+          <strong>Atividades Guiadas (4.1 a 4.3)</strong>
+          <span>Criar projeto, implementar widgets, consumir API Flask via HTTP.</span>
+        </div>
+      </div>
+      <div class="agenda-item">
+        <div class="agenda-num">04</div>
+        <div class="agenda-text">
+          <strong>Desafio (4.4) + Reflexão</strong>
+          <span>Formulário de criação de itens e discussão das questões do reflexao.md.</span>
+        </div>
+      </div>
+    </div>
+    <div class="time-bar" style="margin-top:24px;">
+      <span class="time-pill">Pré-req: Labs 01–06</span>
+      <span class="time-pill">Flask rodando em localhost:5000</span>
+      <span class="time-pill">Flutter SDK instalado</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 — POR QUE FLUTTER -->
+  <div class="slide" id="s3" data-notes="Dados de mercado: Flutter é consistentemente top-2 em frameworks mobile (StackOverflow Survey 2023/2024). Enfatize que a escolha é pedagógica também: um único código para Android e iOS reduz a complexidade do lab, permitindo focar na integração distribuída.">
+    <div class="left-panel">
+      <div class="tag">Motivação</div>
+      <h2>Por que Flutter?</h2>
+      <p>Um único código-fonte compilado nativamente para Android, iOS, web e desktop. O framework usa seu próprio motor de renderização (Skia/Impeller), garantindo comportamento visual consistente entre plataformas — e desempenho próximo ao nativo.</p>
+    </div>
+    <div class="right-panel">
+      <div class="fact-cell">
+        <div class="fact-icon">📱</div>
+        <div class="fact-stat">1 base</div>
+        <div class="fact-label">de código para 6 plataformas: Android, iOS, Web, Windows, macOS, Linux</div>
+      </div>
+      <div class="fact-cell">
+        <div class="fact-icon">⚡</div>
+        <div class="fact-stat">60/120fps</div>
+        <div class="fact-label">renderização nativa com Skia/Impeller — sem ponte JavaScript</div>
+      </div>
+      <div class="fact-cell">
+        <div class="fact-icon">🔄</div>
+        <div class="fact-stat">Hot Reload</div>
+        <div class="fact-label">alterações de código refletidas em &lt;1s sem perder o estado da aplicação</div>
+      </div>
+      <div class="fact-cell">
+        <div class="fact-icon">🌐</div>
+        <div class="fact-stat">HTTP nativo</div>
+        <div class="fact-label">pacote http integra diretamente com APIs REST que já desenvolvemos</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 — CONEXÃO COM O CURSO -->
+  <div class="slide" id="s4" data-notes="Este slide é central para a motivação dos alunos. Mostre que o Flutter é o 'elo perdido' que conecta todos os backends que construímos. O sistema distribuído agora tem cliente e servidor. Pergunte: quem já usou um app que falhou porque o backend caiu? Isso é a 4ª Falácia de Deutsch.">
+    <div class="slide-label">Contexto no curso</div>
+    <h2>Flutter fecha o ciclo distribuído</h2>
+    <div class="flow">
+      <div class="flow-node">
+        <div class="fn-lab">LAB 01–02</div>
+        <div class="fn-title">RPC / gRPC</div>
+        <div class="fn-tech">XML-RPC · Protobuf</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="fn-lab">LAB 03–04</div>
+        <div class="fn-title">Mensageria</div>
+        <div class="fn-tech">Pub/Sub · Filas</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="fn-lab">LAB 05–06</div>
+        <div class="fn-title">REST + Distrib.</div>
+        <div class="fn-tech">Flask · ACID · CAP</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node highlight">
+        <div class="fn-lab">LAB 07 — HOJE</div>
+        <div class="fn-title">Cliente Móvel</div>
+        <div class="fn-tech">Flutter · Dart · HTTP</div>
+      </div>
+    </div>
+    <div class="bottom-note">
+      <span>🔗</span>
+      <span><strong>Reutilização direta:</strong> a API Flask do Lab 05 é o backend deste laboratório. O Flutter consome os endpoints <code style="font-family:JetBrains Mono;font-size:12px;background:rgba(5,83,177,0.08);padding:2px 6px;border-radius:4px;">GET /itens</code> e <code style="font-family:JetBrains Mono;font-size:12px;background:rgba(5,83,177,0.08);padding:2px 6px;border-radius:4px;">POST /itens</code> — exatamente como qualquer cliente distribuído real faria.</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 — ARQUITETURA DE WIDGETS -->
+  <div class="slide" id="s5" data-notes="Analogia para os alunos: StatelessWidget é como uma função pura — mesma entrada, mesma saída. StatefulWidget é como uma classe com atributos mutáveis. A árvore de widgets é conceitualmente similar ao DOM do HTML, mas o Flutter mantém três árvores (Widget, Element, RenderObject) para otimizar a reconciliação.">
+    <div class="slide-label">Conceito fundamental</div>
+    <h2>Arquitetura de Widgets</h2>
+    <div class="trees">
+      <div class="tree-col stateless">
+        <h3>StatelessWidget</h3>
+        <div class="widget-node root sl">
+          <span>MaterialApp</span><span class="badge">stateless</span>
+        </div>
+        <div class="widget-node lvl1 sl">
+          <span>Scaffold</span><span class="badge">stateless</span>
+        </div>
+        <div class="widget-node lvl2 sl">
+          <span>ItemCard</span><span class="badge">stateless</span>
+        </div>
+        <div class="widget-node lvl2 sl">
+          <span>ItemCard</span><span class="badge">stateless</span>
+        </div>
+        <div style="margin-top:16px; font-size:12px; color:rgba(255,255,255,0.35); font-family:'JetBrains Mono',monospace; line-height:1.7;">
+          ✓ Sem estado mutável<br>
+          ✓ Imutável (const)<br>
+          ✓ Reconstruído pelo pai<br>
+          ✓ Ideal para exibição de dados
+        </div>
+      </div>
+
+      <div class="vs-divider"><span>VS</span></div>
+
+      <div class="tree-col stateful">
+        <h3>StatefulWidget</h3>
+        <div class="widget-node root sf">
+          <span>ListaItensScreen</span><span class="badge">stateful</span>
+        </div>
+        <div class="widget-node lvl1 sf">
+          <span>ContadorWidget</span><span class="badge">stateful</span>
+        </div>
+        <div class="widget-node lvl2 sf">
+          <span>_contagem: int</span><span class="badge">state</span>
+        </div>
+        <div class="widget-node lvl2 sf">
+          <span>_futureItens</span><span class="badge">state</span>
+        </div>
+        <div style="margin-top:16px; font-size:12px; color:rgba(255,255,255,0.35); font-family:'JetBrains Mono',monospace; line-height:1.7;">
+          ✓ Estado persiste entre rebuilds<br>
+          ✓ setState() → rebuild reativo<br>
+          ✓ initState() para inicialização<br>
+          ✓ Ideal para dados assíncronos
+        </div>
+      </div>
+    </div>
+    <div class="key-diff">
+      <strong>Regra prática:</strong> se o widget precisa mudar visualmente em resposta a uma ação do usuário ou dado assíncrono → <strong>StatefulWidget</strong>. Caso contrário → StatelessWidget.
+    </div>
+  </div>
+
+  <!-- SLIDE 6 — setState -->
+  <div class="slide" id="s6" data-notes="Mostre o ciclo completo: setState → framework agenda rebuild → build() é chamado → Widget Tree atualizada → diff com Element Tree → RenderObject atualizado. O ponto chave é que apenas o subárvore afetado é reconstruído, não o app inteiro. Limite: o estado não atravessa widgets sem passar por parâmetros.">
+    <div class="code-panel">
+      <div class="slide-label">setState em prática</div>
+      <h2>Gerenciamento de Estado Local</h2>
+      <pre><span class="kw">class</span> <span class="cl">_ContadorWidgetState</span> <span class="kw">extends</span> <span class="cl">State</span>&lt;<span class="cl">ContadorWidget</span>&gt; {
+  <span class="kw">int</span> _contagem = <span class="nu">0</span>;   <span class="cm">// estado local</span>
+
+  <span class="kw">void</span> <span class="fn">_incrementar</span>() {
+    <span class="fn">setState</span>(() {          <span class="cm">// notifica o framework</span>
+      _contagem++;         <span class="cm">// muta o estado</span>
+    });                    <span class="cm">// → rebuild agendado</span>
+  }
+
+  <span class="kw">@override</span>
+  <span class="cl">Widget</span> <span class="fn">build</span>(<span class="cl">BuildContext</span> context) {
+    <span class="kw">return</span> <span class="cl">ElevatedButton</span>(
+      onPressed: _incrementar,
+      child: <span class="cl">Text</span>(<span class="st">'Cliques: </span><span class="kw">$</span>_contagem<span class="st">'</span>),
+    );
+  }
+}</pre>
+    </div>
+    <div class="explain-panel">
+      <div class="explain-item">
+        <div class="explain-num">1</div>
+        <div class="explain-text">
+          <strong>Estado local</strong>
+          <p>_contagem vive no objeto State, não no widget. Persiste entre rebuilds enquanto o widget estiver na árvore.</p>
+        </div>
+      </div>
+      <div class="explain-item">
+        <div class="explain-num">2</div>
+        <div class="explain-text">
+          <strong>setState()</strong>
+          <p>Notifica o Flutter que o estado mudou. O framework agenda um rebuild do subárvore — apenas o necessário.</p>
+        </div>
+      </div>
+      <div class="explain-item">
+        <div class="explain-num">3</div>
+        <div class="explain-text">
+          <strong>build() reativo</strong>
+          <p>Na próxima frame, build() é chamado com o novo valor de _contagem. A UI reflete o estado atual.</p>
+        </div>
+      </div>
+      <div class="warn-box">
+        <strong>Limitação:</strong> setState é local. Para compartilhar estado entre widgets distantes na árvore, use Provider, Riverpod ou BLoC. Discutiremos isso na reflexão.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 — HTTP ASYNC -->
+  <div class="slide" id="s7" data-notes="Conexão com Labs anteriores: asyncio em Python (Lab 04) e Future em Dart são o mesmo padrão — representação de valor assíncrono. FutureBuilder é a cola entre a camada assíncrona e a reativa do Flutter. Destaque os três estados: waiting, error, data — exatamente como uma Promise no JS.">
+    <div class="slide-label">Comunicação distribuída</div>
+    <h2>HTTP Assíncrono com FutureBuilder</h2>
+    <div class="async-flow">
+      <div class="async-box">
+        <div class="ab-icon">📱</div>
+        <div class="ab-label">Flutter UI</div>
+        <div class="ab-sub">FutureBuilder</div>
+      </div>
+      <div class="async-arrow">→</div>
+      <div class="async-box">
+        <div class="ab-icon">🔧</div>
+        <div class="ab-label">ItemService</div>
+        <div class="ab-sub">http.get()</div>
+      </div>
+      <div class="async-arrow">→</div>
+      <div class="async-box">
+        <div class="ab-icon">🌐</div>
+        <div class="ab-label">Rede TCP/IP</div>
+        <div class="ab-sub">HTTP/1.1</div>
+      </div>
+      <div class="async-arrow">→</div>
+      <div class="async-box">
+        <div class="ab-icon">🐍</div>
+        <div class="ab-label">Flask API</div>
+        <div class="ab-sub">localhost:5000</div>
+      </div>
+      <div class="async-arrow">←</div>
+      <div class="async-box">
+        <div class="ab-icon">📦</div>
+        <div class="ab-label">JSON Response</div>
+        <div class="ab-sub">jsonDecode()</div>
+      </div>
+    </div>
+    <div class="states-row">
+      <div class="state-card waiting">
+        <div class="sc-title">⏳ WAITING</div>
+        <div class="sc-code">ConnectionState.waiting</div>
+        <div class="sc-desc">Exibe CircularProgressIndicator enquanto aguarda resposta da rede</div>
+      </div>
+      <div class="state-card error">
+        <div class="sc-title">❌ ERROR</div>
+        <div class="sc-code">snapshot.hasError</div>
+        <div class="sc-desc">Servidor indisponível, timeout ou statusCode ≠ 200. Exibe mensagem de erro.</div>
+      </div>
+      <div class="state-card done">
+        <div class="sc-title">✅ DONE</div>
+        <div class="sc-code">snapshot.data!</div>
+        <div class="sc-desc">Lista de itens recebida. Renderiza ListView com os ItemCard widgets.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 — ARQUITETURA DA SOLUÇÃO -->
+  <div class="slide" id="s8" data-notes="Este slide concretiza o conceito de separação de responsabilidades (Clean Architecture — Martin, 2019). A camada de UI não sabe de HTTP. A camada de serviço não sabe de widgets. Essa separação é o que torna o código testável e manutenível. Pergunte: se mudarmos de Flask para FastAPI, o que precisaria mudar no código Flutter?">
+    <div class="slide-label">Arquitetura da solução</div>
+    <h2>Camadas da Aplicação Flutter</h2>
+    <div class="arch-diagram">
+      <div class="arch-layer">
+        <div class="layer-title ui">UI Layer</div>
+        <div class="arch-item ui">ListaItensScreen</div>
+        <div class="arch-item ui">FormularioItemScreen</div>
+        <div class="arch-item ui">ItemCard (widget)</div>
+        <div class="arch-item ui">ContadorWidget</div>
+        <div style="margin-top:auto; font-size:11px; color:rgba(85,197,248,0.4); font-family:'JetBrains Mono',monospace; line-height:1.6; padding-top:16px;">
+          Responsabilidade:<br>Renderizar, reagir a eventos,<br>exibir feedback ao usuário
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="layer-title service">Service Layer</div>
+        <div class="arch-item service">ItemService</div>
+        <div class="arch-item service">listarItens() → Future</div>
+        <div class="arch-item service">criarItem() → Future</div>
+        <div style="margin-top:auto; font-size:11px; color:rgba(0,212,200,0.4); font-family:'JetBrains Mono',monospace; line-height:1.6; padding-top:16px;">
+          Responsabilidade:<br>Encapsular lógica HTTP,<br>serializar/desserializar JSON
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="layer-title network">Transport</div>
+        <div class="arch-item network">http.get()</div>
+        <div class="arch-item network">http.post()</div>
+        <div class="arch-item network">Content-Type: JSON</div>
+        <div style="margin-top:auto; font-size:11px; color:rgba(255,107,53,0.4); font-family:'JetBrains Mono',monospace; line-height:1.6; padding-top:16px;">
+          Responsabilidade:<br>Transmitir dados via<br>HTTP/1.1 sobre TCP/IP
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="layer-title backend">Backend (Lab 05)</div>
+        <div class="arch-item backend">GET /itens → 200 JSON</div>
+        <div class="arch-item backend">POST /itens → 201 JSON</div>
+        <div class="arch-item backend">Flask + Python</div>
+        <div style="margin-top:auto; font-size:11px; color:rgba(200,168,255,0.4); font-family:'JetBrains Mono',monospace; line-height:1.6; padding-top:16px;">
+          Responsabilidade:<br>Persistência, lógica de<br>negócio, contrato REST
+        </div>
+      </div>
+    </div>
+    <div class="ref-note">MARTIN, R.C. Arquitetura Limpa. Alta Books, 2019. — Separação de responsabilidades entre camadas</div>
+  </div>
+
+  <!-- SLIDE 9 — ATIVIDADES -->
+  <div class="slide" id="s9" data-notes="Oriente os alunos a seguirem o roteiro impresso ou PDF. As atividades 4.1 e 4.2 são warm-up — devem ser concluídas nos primeiros 30 minutos. A 4.3 é o coração do lab. Circule pela sala durante a 4.3 e verifique especialmente o endereço 10.0.2.2 vs IP real para dispositivos físicos.">
+    <div class="slide-label">Roteiro do laboratório</div>
+    <h2>Atividades Práticas</h2>
+    <div class="activities">
+      <div class="act-card">
+        <div class="act-num">ATIVIDADE 4.1</div>
+        <div class="act-title">Projeto e Estrutura</div>
+        <div class="act-items">
+          <div class="act-item">flutter create lamd_app</div>
+          <div class="act-item">Explorar estrutura de diretórios</div>
+          <div class="act-item">Hot Reload em ação</div>
+        </div>
+        <span class="act-badge easy">✓ Guiada</span>
+      </div>
+      <div class="act-card">
+        <div class="act-num">ATIVIDADE 4.2</div>
+        <div class="act-title">Stateless vs Stateful</div>
+        <div class="act-items">
+          <div class="act-item">ItemCard (StatelessWidget)</div>
+          <div class="act-item">ContadorWidget (StatefulWidget)</div>
+          <div class="act-item">Observar rebuild isolado</div>
+        </div>
+        <span class="act-badge med">✓ Guiada</span>
+      </div>
+      <div class="act-card">
+        <div class="act-num">ATIVIDADE 4.3</div>
+        <div class="act-title">Consumo da API REST</div>
+        <div class="act-items">
+          <div class="act-item">ItemService com http</div>
+          <div class="act-item">FutureBuilder + 3 estados</div>
+          <div class="act-item">Integrar backend Flask</div>
+        </div>
+        <span class="act-badge med">✓ Guiada</span>
+      </div>
+      <div class="act-card">
+        <div class="act-num">ATIVIDADE 4.4</div>
+        <div class="act-title">Formulário (Desafio)</div>
+        <div class="act-items">
+          <div class="act-item">TextFormField com validação</div>
+          <div class="act-item">POST via ItemService</div>
+          <div class="act-item">Navigator + SnackBar</div>
+        </div>
+        <span class="act-badge challenge">★ Avaliada</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 — AVALIAÇÃO -->
+  <div class="slide" id="s10" data-notes="Lembre que a reflexão é o principal instrumento de aprendizagem — não basta o código funcionar, o aluno precisa conectar o observado com a teoria. Ressalte: respostas sem evidências do terminal ou sem referência bibliográfica receberão pontuação parcial, conforme critério do roteiro.">
+    <div class="left">
+      <div class="tag">Avaliação</div>
+      <h2>Critérios de Entrega</h2>
+      <p>Repositório Git com o projeto Flutter, arquivo reflexao.md preenchido e evidências de execução (capturas ou vídeo de até 60s).</p>
+    </div>
+    <div class="right">
+      <div class="rubric-row">
+        <span class="rubric-pct">15%</span>
+        <div class="rubric-divider"></div>
+        <div class="rubric-text">
+          <strong>Ambiente configurado</strong>
+          <span>flutter doctor sem erros críticos — captura de tela</span>
+        </div>
+        <div class="rubric-bar"><div class="rubric-bar-fill"></div></div>
+      </div>
+      <div class="rubric-row">
+        <span class="rubric-pct">20%</span>
+        <div class="rubric-divider"></div>
+        <div class="rubric-text">
+          <strong>Atividade 4.2 — Widgets</strong>
+          <span>StatelessWidget e StatefulWidget funcionando — código + captura</span>
+        </div>
+        <div class="rubric-bar"><div class="rubric-bar-fill"></div></div>
+      </div>
+      <div class="rubric-row">
+        <span class="rubric-pct">25%</span>
+        <div class="rubric-divider"></div>
+        <div class="rubric-text">
+          <strong>Atividade 4.3 — API Flask</strong>
+          <span>Listagem consumindo REST com tratamento de erros — código + captura</span>
+        </div>
+        <div class="rubric-bar"><div class="rubric-bar-fill"></div></div>
+      </div>
+      <div class="rubric-row">
+        <span class="rubric-pct">20%</span>
+        <div class="rubric-divider"></div>
+        <div class="rubric-text">
+          <strong>Atividade 4.4 — Formulário ★</strong>
+          <span>Validação + POST + feedback visual — código + vídeo</span>
+        </div>
+        <div class="rubric-bar"><div class="rubric-bar-fill"></div></div>
+      </div>
+      <div class="rubric-row">
+        <span class="rubric-pct">20%</span>
+        <div class="rubric-divider"></div>
+        <div class="rubric-text">
+          <strong>Reflexão (10 questões)</strong>
+          <span>Evidências observadas + referência bibliográfica — reflexao.md</span>
+        </div>
+        <div class="rubric-bar"><div class="rubric-bar-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11 — REFLEXÃO -->
+  <div class="slide" id="s11" data-notes="Use este slide para uma discussão coletiva nos últimos 15 minutos. Escolha 2-3 questões para debate em voz alta — especialmente Q6 (Falácias de Deutsch) e Q10 (transparência de acesso). O objetivo é que os alunos verbalizem as conexões antes de escrever no reflexao.md.">
+    <div class="slide-label">Reflexão crítica</div>
+    <h2>10 Questões para o reflexao.md</h2>
+    <div class="questions-grid">
+      <div class="q-card">
+        <div class="q-num">Q1</div>
+        <div class="q-text"><strong>Stateless vs Stateful</strong>Diferença prática e quando setState se torna uma limitação arquitetural.</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Q2</div>
+        <div class="q-text"><strong>Desempenho de Rebuild</strong>Por que rebuilds frequentes não causam problema? Que mecanismo otimiza isso?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Q3</div>
+        <div class="q-text"><strong>Flutter vs MVC</strong>O que corresponderia a Model, View e Controller no código desenvolvido?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Q4</div>
+        <div class="q-text"><strong>Future + FutureBuilder</strong>O que aconteceria se a chamada HTTP bloqueasse a thread principal?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Q5</div>
+        <div class="q-text"><strong>HTTP vs gRPC</strong>Vantagens e desvantagens para um sistema distribuído com clientes móveis.</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Q6</div>
+        <div class="q-text"><strong>10.0.2.2 vs localhost</strong>O que esse detalhe revela? Relação com as Falácias de Deutsch (1994).</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Q7</div>
+        <div class="q-text"><strong>Serialização Manual</strong>Por que fromJson/toJson é frágil? Que alternativas o ecossistema Dart oferece?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Q8</div>
+        <div class="q-text"><strong>Versionamento de API</strong>O que acontece se Flask adiciona campo obrigatório sem atualizar o cliente?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Q9</div>
+        <div class="q-text"><strong>setState em escala</strong>10 telas, 5 serviços. Por que setState falha? Como Provider/BLoC resolve?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Q10</div>
+        <div class="q-text"><strong>Jornada do dado</strong>Do Flask até o ItemCard: mapeie serialização, rede e renderização. Transparência de acesso.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 12 — ENCERRAMENTO -->
+  <div class="slide" id="s12" data-notes="Finalize reforçando que o Flutter não é um assunto isolado — é o fechamento de um ciclo. Na próxima unidade (Computação em Nuvem), o backend Flask será containerizado e o app Flutter continuará consumindo a mesma API, agora hospedada em nuvem. O contrato REST que desenhamos hoje é o que nos permite mudar a infraestrutura sem mudar o cliente.">
+    <div class="tag">LAMD 60445 — Lab 07 — PUC Minas 2026</div>
+    <h2>Mãos na massa.<br><span>flutter create lamd_app</span></h2>
+    <p>O sistema distribuído agora tem cliente. Backend Python, cliente Dart — duas linguagens, um protocolo, um sistema.</p>
+    <div class="cmd-block">
+      <span class="prompt">$</span>flutter run
+    </div>
+    <div class="refs">
+      <span class="ref-pill">Bailey — Flutter for Beginners, 3ª ed., 2023</span>
+      <span class="ref-pill">Martin — Arquitetura Limpa, 2019</span>
+      <span class="ref-pill">Deutsch — 8 Fallacies of Distributed Computing, 1994</span>
+      <span class="ref-pill">docs.flutter.dev</span>
+      <span class="ref-pill">pub.dev/packages/http</span>
+    </div>
+  </div>
+
+</div><!-- /#viewport -->
+
+<!-- CONTROLS -->
+<div id="controls">
+  <button onclick="prevSlide()">← Anterior</button>
+  <span id="slide-counter">1 / 12</span>
+  <button onclick="nextSlide()">Próximo →</button>
+  <button onclick="toggleNotes()" style="margin-left:20px;">📝 Notas</button>
+  <button onclick="toggleFullscreen()">⛶ Tela Cheia</button>
+</div>
+
+<!-- NOTES OVERLAY -->
+<div id="notes-overlay" onclick="toggleNotes()">
+  <div id="notes-box" onclick="event.stopPropagation()">
+    <h4>📝 Notas do Professor</h4>
+    <p id="notes-text"></p>
+  </div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(n, total - 1));
+    slides[current].classList.add('active');
+    document.getElementById('slide-counter').textContent = `${current + 1} / ${total}`;
+    document.getElementById('progress-bar').style.width = `${((current + 1) / total) * 100}%`;
+    // update notes
+    const note = slides[current].dataset.notes || '';
+    document.getElementById('notes-text').textContent = note;
+  }
+
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  function toggleNotes() {
+    document.getElementById('notes-overlay').classList.toggle('visible');
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')  { e.preventDefault(); prevSlide(); }
+    if (e.key === 'n' || e.key === 'N') toggleNotes();
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    if (e.key === 'Escape') document.getElementById('notes-overlay').classList.remove('visible');
+  });
+
+  // Scale slide to fit viewport
+  function scaleSlide() {
+    const vp = document.getElementById('viewport');
+    const W = 1280, H = 720;
+    const ww = window.innerWidth;
+    const wh = window.innerHeight - 48; // controls height
+    const scale = Math.min(ww / W, wh / H) * 0.95;
+    vp.style.transform = `scale(${scale})`;
+    vp.style.transformOrigin = 'center center';
+    vp.style.width = W + 'px';
+    vp.style.height = H + 'px';
+  }
+  window.addEventListener('resize', scaleSlide);
+  scaleSlide();
+
+  // Init
+  goTo(0);
+</script>
+</body>
+</html>

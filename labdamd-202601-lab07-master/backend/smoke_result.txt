@@ -1,0 +1,147 @@
+
+[1m═══════════════════════════════════════════════════════
+  LAMD 60445 — Lab 07 — Smoke Test da API REST
+  Backend: http://localhost:5000
+═══════════════════════════════════════════════════════[0m
+
+[1m[93m───────────────────────────────────────────────────────[0m
+[1m  TESTE 1 — Verificação de saúde do servidor[0m
+  [96m→[0m  GET http://localhost:5000/health
+  [92mHTTP 200[0m  (20 ms)
+    {
+        "status": "ok",
+        "timestamp": 1776525770.1934595,
+        "total_itens": 7
+    }
+  [92m✓[0m  Servidor respondendo corretamente.
+  [92m✓[0m  Total de itens no servidor: 7
+
+[1m[93m───────────────────────────────────────────────────────[0m
+[1m  TESTE 2 — Listagem de itens (GET /itens)[0m
+  [96m→[0m  GET http://localhost:5000/itens
+  [92mHTTP 200[0m  (1 ms)
+    [
+        {
+            "categoria": "eletronicos",
+            "id": 1,
+            "nome": "Notebook Dell XPS 15",
+            "preco": 7499.9
+        },
+        {
+            "categoria": "perifericos",
+            "id": 2,
+            "nome": "Mouse sem fio Logitech",
+            "preco": 189.9
+        },
+        {
+            "categoria": "perifericos",
+            "id": 3,
+            "nome": "Teclado mecânico Keychron",
+            "preco": 399.0
+        },
+        {
+            "categoria": "eletronicos",
+            "id": 4,
+            "nome": "Monitor 27\" LG 4K",
+            "preco": 2899.0
+        },
+        {
+            "categoria": "audio",
+            "id": 5,
+            "nome": "Headset Sony WH-1000XM5",
+            "preco": 1599.0
+        },
+        {
+            "categoria": "teste",
+            "id": 6,
+            "nome": "Item de Teste — Lab 07",
+            "preco": 42.0
+        },
+        {
+            "categoria": "teste",
+            "id": 7,
+            "nome": "Item de Teste — Lab 07",
+            "preco": 42.0
+        }
+    ]
+  [92m✓[0m  Lista recebida com 7 item(ns).
+  [92m✓[0m  Campos presentes no primeiro item: categoria, id, nome, preco
+
+[1m[93m───────────────────────────────────────────────────────[0m
+[1m  TESTE 3 — Criação de item (POST /itens)[0m
+  [96m→[0m  POST http://localhost:5000/itens
+  [96m→[0m  Payload: {"nome": "Item de Teste — Lab 07", "preco": 42.0, "categoria": "teste"}
+  [92mHTTP 201[0m  (1 ms)
+    {
+        "categoria": "teste",
+        "id": 8,
+        "nome": "Item de Teste — Lab 07",
+        "preco": 42.0
+    }
+  [92m✓[0m  Item criado com sucesso. id=8
+  [92m✓[0m  Nome retornado: 'Item de Teste — Lab 07'
+  [92m✓[0m  Preço retornado: 42.0
+
+[1m[93m───────────────────────────────────────────────────────[0m
+[1m  TESTE 4 — Busca por ID (GET /itens/<id>)[0m
+  [96m→[0m  GET http://localhost:5000/itens/8
+  [92mHTTP 200[0m  (1 ms)
+    {
+        "categoria": "teste",
+        "id": 8,
+        "nome": "Item de Teste — Lab 07",
+        "preco": 42.0
+    }
+  [92m✓[0m  Item id=8 recuperado corretamente.
+
+[1m[93m───────────────────────────────────────────────────────[0m
+[1m  TESTE 5 — Tratamento de erro 404 (id inexistente)[0m
+  [96m→[0m  GET http://localhost:5000/itens/99999
+  [91mHTTP 404[0m  (1 ms)
+    {
+        "erro": "Item com id=99999 não encontrado."
+    }
+  [92m✓[0m  Servidor retornou 404 corretamente para id inexistente.
+  [92m✓[0m  O cliente Flutter deve exibir mensagem de erro ao receber este status.
+
+[1m[93m───────────────────────────────────────────────────────[0m
+[1m  TESTE 6 — Validação de payload inválido (POST sem 'preco')[0m
+  [96m→[0m  POST http://localhost:5000/itens
+  [96m→[0m  Payload incompleto: {"nome": "Item sem pre\u00e7o"}
+  [91mHTTP 400[0m  (2 ms)
+    {
+        "erro": "Campo 'preco' é obrigatório."
+    }
+  [92m✓[0m  Servidor rejeitou payload inválido com 400 Bad Request.
+  [92m✓[0m  O cliente Flutter deve tratar este erro e exibir feedback ao usuário.
+
+[1m[93m───────────────────────────────────────────────────────[0m
+[1m  TESTE 7 — Filtro por categoria (GET /itens?categoria=eletronicos)[0m
+  [96m→[0m  GET http://localhost:5000/itens?categoria=eletronicos
+  [92mHTTP 200[0m  (1 ms)
+    [
+        {
+            "categoria": "eletronicos",
+            "id": 1,
+            "nome": "Notebook Dell XPS 15",
+            "preco": 7499.9
+        },
+        {
+            "categoria": "eletronicos",
+            "id": 4,
+            "nome": "Monitor 27\" LG 4K",
+            "preco": 2899.0
+        }
+    ]
+  [92m✓[0m  Filtro funcionou: 2 item(ns) da categoria 'eletronicos'.
+
+[1m═══════════════════════════════════════════════════════[0m
+[1m  RESULTADO: 7/7 testes passaram[0m
+[92m[1m  ✓ Backend pronto! Abra o projeto Flutter.[0m
+[1m═══════════════════════════════════════════════════════[0m
+
+[93mOBSERVAÇÃO PARA REFLEXÃO:[0m
+  Anote as latências acima (coluna entre parênteses).
+  A Q4 do reflexao.md pergunta o que aconteceria se a UI
+  bloqueasse esperando estas respostas sem async/await.
+

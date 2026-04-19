@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup e Verificação de Ambiente - PUC Minas</title>
+    <style>
+        :root {
+            /* Paleta Oficial PUC Minas */
+            --puc-blue: #003554;      /* Azul Institucional Profundo */
+            --puc-grey: #5D6770;      /* Cinza Institucional */
+            --puc-red: #86001B;       /* Vermelho (Detalhes) */
+            --puc-light-grey: #F4F4F4; /* Fundo Geral */
+            --white: #FFFFFF;
+            --text-color: #333333;
+            --code-bg: #1e1e1e;       /* Fundo para blocos de código */
+            --code-text: #d4d4d4;     /* Texto de código */
+            --success-green: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--puc-light-grey);
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Container dos Slides */
+        .slides-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background-color: var(--white);
+            margin: 0;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 90px 100px 60px 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            background-color: var(--white);
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 2;
+        }
+
+        .slide.previous {
+            transform: translateX(-100%);
+            opacity: 0;
+            z-index: 1;
+        }
+
+        /* Cabeçalho Institucional */
+        .header-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background-color: var(--puc-blue);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        .header-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            letter-spacing: 0.5px;
+        }
+
+        .header-logo::before {
+            content: "";
+            display: inline-block;
+            width: 30px;
+            height: 35px;
+            background-color: white;
+            margin-right: 15px;
+            mask: url('https://www.pucminas.br/institucional/PublishingImages/Paginas/brasao/brasao-pucminas-versao-2025.png');
+            -webkit-mask: url('https://www.pucminas.br/institucional/PublishingImages/Paginas/brasao/brasao-pucminas-versao-2025.png');
+            background-color: var(--white);
+        }
+        
+        .header-title {
+            font-weight: 300;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            border-left: 1px solid rgba(255,255,255,0.3);
+            padding-left: 20px;
+            margin-left: 20px;
+        }
+
+        /* Tipografia */
+        h1 {
+            color: var(--puc-blue);
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            font-weight: 300;
+            border-left: 6px solid var(--puc-red);
+            padding-left: 30px;
+            line-height: 1.1;
+        }
+
+        h2 {
+            color: var(--puc-blue);
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        h2::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background-color: var(--puc-red);
+        }
+
+        h3 {
+            color: var(--puc-grey);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        p, li {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        li::before {
+            content: "•";
+            color: var(--puc-red);
+            font-weight: bold;
+            display: inline-block; 
+            width: 1em;
+            margin-left: -1em;
+        }
+
+        strong {
+            color: var(--puc-blue);
+            font-weight: 700;
+        }
+
+        /* Cards e Grids */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-left: 5px solid var(--puc-blue);
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .card h3 {
+            color: var(--puc-blue);
+            font-size: 1.1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        /* Terminal Code Block */
+        .terminal {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 1rem;
+            margin-top: 15px;
+            border-left: 5px solid var(--puc-red);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            overflow-x: auto;
+        }
+
+        .command::before {
+            content: "$ ";
+            color: var(--success-green);
+            font-weight: bold;
+        }
+
+        .output {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: block;
+            margin-left: 15px;
+        }
+
+        /* Checklist */
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            background: white;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+
+        .checklist-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--puc-light-grey);
+            color: var(--puc-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        /* Rodapé */
+        .controls {
+            height: 60px;
+            background-color: #2c2c2c;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            color: white;
+            z-index: 101;
+        }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 4px;
+            background-color: rgba(255,255,255,0.2);
+            margin: 0 30px;
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .progress-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background-color: var(--puc-red);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 8px 20px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--puc-red);
+            border-color: var(--puc-red);
+        }
+
+        .footer-info {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 80px 20px 20px 20px; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            .header-top { padding: 0 20px; height: 60px; }
+            .header-logo { font-size: 1.2rem; }
+            .header-title { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-top">
+        <div class="header-logo">
+            PUC Minas
+            <span class="header-title">Instituto de Ciências Exatas e Informática</span>
+        </div>
+        <div style="font-size: 0.9rem; opacity: 0.8;">2026/1</div>
+    </div>
+
+    <div class="slides-container">
+
+       <div class="slide active">
+            <h3>Engenharia de Software | 5º Período</h3>
+            <h1>Laboratório de Desenvolvimento de<br>Aplicações Móveis e Distribuídas</h1>
+            <div style="margin-top: 30px; font-size: 1.15rem; color: #555;">
+                <p><strong>Professores:</strong> Cleiton Silva Tavares e Cristiano de Macedo Neto</p>
+                <p><strong>Semestre:</strong> 1º Semestre de 2026 (Noite)</p>
+                <p><strong>Carga Horária:</strong> 40 horas (100% Prática)</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h3>Laboratório DAMD</h3>
+            <h1>Verificação de Ambiente<br>& Ferramentas</h1>
+            <div style="margin-top: 30px; font-size: 1.15rem; color: #555;">
+                <p>Guia prático para validação do setup de desenvolvimento.</p>
+                <p><strong>Meta:</strong> Garantir que todos os softwares estejam operacionais.</p>
+            </div>
+            <div style="margin-top: 40px; display: inline-block; padding: 15px 30px; background-color: var(--puc-blue); color: white; border-radius: 4px; font-weight: bold;">
+                Status: Aguardando Verificação
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>O que vamos validar?</h2>
+            <div class="grid-container">
+                <div class="checklist-item">
+                    <span class="checklist-icon">1</span> Flutter SDK & Dart
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-icon">2</span> Git & GitHub (SSH)
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-icon">3</span> IDEs (VS Code / Android Studio)
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-icon">4</span> Docker Desktop
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-icon">5</span> AWS CLI / Free Tier
+                </div>
+                <div class="checklist-item" style="border-left: 4px solid var(--puc-red);">
+                    <span class="checklist-icon">6</span> LocalStack (AWS Local)
+                </div>
+                <div class="checklist-item">
+                    <span class="checklist-icon">7</span> Android Emulator / Device
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1. Flutter SDK</h2>
+            <p>O comando <code>flutter doctor</code> é a ferramenta principal de diagnóstico.</p>
+            <div class="card" style="border-left-color: var(--puc-red);">
+                <h3>Ação Necessária:</h3>
+                <p>Abra o terminal e execute o comando abaixo. Verifique se todos os itens estão marcados com [✓].</p>
+                <div class="terminal">
+                    <div class="command">flutter doctor -v</div>
+                    <span class="output">[✓] Flutter (Channel stable, 3.10.x, ...)</span>
+                    <span class="output">[✓] Android toolchain - develop for Android devices</span>
+                    <span class="output">[✓] Chrome - develop for the web</span>
+                    <span class="output">[✓] Android Studio (version 2022.x)</span>
+                    <span class="output">[✓] Connected device (2 available)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>2. Git & Acesso Remoto</h2>
+            <p>Verifique a versão instalada e a autenticação SSH com o GitHub.</p>
+            <div class="grid-container">
+                <div class="card">
+                    <h3>Versão do Git</h3>
+                    <div class="terminal">
+                        <div class="command">git --version</div>
+                        <span class="output">git version 2.39.0 ...</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Conexão GitHub</h3>
+                    <div class="terminal">
+                        <div class="command">ssh -T git@github.com</div>
+                        <span class="output">Hi [Usuario]! You've successfully authenticated...</span>
+                    </div>
+                    <p style="font-size: 0.9rem; margin-top: 10px; color: #cc0000;">*Se falhar, verifique suas chaves SSH.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3. IDEs & Plugins</h2>
+            <p>Seu ambiente de desenvolvimento precisa dos plugins corretos.</p>
+            <div class="grid-container">
+                <div class="card">
+                    <h3>Visual Studio Code</h3>
+                    <ul>
+                        <li>Abra a aba de Extensões (Ctrl+Shift+X).</li>
+                        <li>Verifique se <strong>"Flutter"</strong> e <strong>"Dart"</strong> estão instalados.</li>
+                        <li>Verifique se <strong>"Docker"</strong> está instalado.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Android Studio</h3>
+                    <ul>
+                        <li>Vá em <em>Settings > Plugins</em>.</li>
+                        <li>Confirme se os plugins <strong>Flutter</strong> e <strong>Dart</strong> estão ativos.</li>
+                        <li>Confirme se o <strong>SDK Manager</strong> tem o Android SDK Platform instalado (API 33/34).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4. Docker Desktop</h2>
+            <p>Essencial para rodar nossos containers de backend e banco de dados.</p>
+            <div class="card" style="border-left-color: var(--puc-blue);">
+                <h3>Teste de Container:</h3>
+                <p>Certifique-se que o Docker Desktop está rodando e execute:</p>
+                <div class="terminal">
+                    <div class="command">docker run hello-world</div>
+                    <span class="output">Unable to find image 'hello-world:latest' locally</span>
+                    <span class="output">latest: Pulling from library/hello-world</span>
+                    <span class="output">...</span>
+                    <span class="output">Hello from Docker!</span>
+                    <span class="output">This message shows that your installation appears to be working correctly.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>5. AWS Cloud</h2>
+            <p>Verificação de acesso ao console e CLI (para quem instalou).</p>
+            <div class="grid-container">
+                <div class="card">
+                    <h3>AWS Console (Web)</h3>
+                    <ul>
+                        <li>Acesse: aws.amazon.com/console</li>
+                        <li>Faça login com sua conta Free Tier.</li>
+                        <li>Tente acessar o serviço <strong>Lambda</strong> e <strong>S3</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>AWS CLI (Opcional agora)</h3>
+                    <div class="terminal">
+                        <div class="command">aws --version</div>
+                        <span class="output">aws-cli/2.11.0 Python/3.11 ...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>6. LocalStack (Simulador AWS)</h2>
+            <p>Vamos testar a simulação de serviços AWS locais.</p>
+            <div class="card" style="border-left-color: var(--puc-red);">
+                <h3>Executando via Docker:</h3>
+                <p>Rode o comando abaixo para iniciar o container do LocalStack:</p>
+                <div class="terminal">
+                    <div class="command">docker run --rm -it -p 4566:4566 -p 4510-4559:4510-4559 localstack/localstack</div>
+                    <span class="output">...</span>
+                    <span class="output">LocalStack version: 3.x.x</span>
+                    <span class="output">Ready.</span>
+                </div>
+                <p style="margin-top: 15px;"><strong>Verificação de Status:</strong></p>
+                <p>Abra seu navegador e acesse: <a href="http://localhost:4566/_localstack/health" target="_blank" style="color: var(--puc-blue); font-weight: bold;">http://localhost:4566/_localstack/health</a>. Você deve ver um JSON de retorno.</p>
+                <p style="font-size: 0.9rem; margin-top: 10px;"><em>Mais informações: <a href="https://www.localstack.cloud/" target="_blank">localstack.cloud</a></em></p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>7. Dispositivo Móvel</h2>
+            <p>Precisamos de um local para rodar o app Flutter.</p>
+            <div class="grid-container">
+                <div class="card">
+                    <h3>Opção A: Emulador</h3>
+                    <ul>
+                        <li>Abra o Android Studio > Device Manager.</li>
+                        <li>Inicie um Virtual Device (AVD).</li>
+                        <li>Aguarde o boot completo do Android.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Opção B: Dispositivo Físico</h3>
+                    <ul>
+                        <li>Ative o <strong>Modo Desenvolvedor</strong> no celular.</li>
+                        <li>Ative a <strong>Depuração USB</strong>.</li>
+                        <li>Conecte via cabo USB.</li>
+                        <li>Execute <code>flutter devices</code> no terminal para confirmar.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h1>Tudo Pronto?</h1>
+            <div style="background-color: var(--puc-light-grey); padding: 30px; border-radius: 8px; border-left: 6px solid var(--puc-red); margin-top: 30px;">
+                <h3>Próximo Passo: Hello World</h3>
+                <p>Se todos os testes passaram, você está pronto para criar o primeiro projeto.</p>
+                <div class="terminal" style="background: white; border: 1px solid #ccc; color: #333; box-shadow: none;">
+                    <div class="command" style="color: #333;">flutter create primeiro_app_damd</div>
+                    <div class="command" style="color: #333;">cd primeiro_app_damd</div>
+                    <div class="command" style="color: #333;">flutter run</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        <div class="footer-info">PUC Minas / ICEI</div>
+        <button class="nav-btn" onclick="prevSlide()">❮ Anterior</button>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        <button class="nav-btn" onclick="nextSlide()">Próximo ❯</button>
+        <div style="font-size: 0.9rem; width: 60px; text-align: right;" id="slide-number">1 / 10</div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+        const slideNumber = document.getElementById('slide-number');
+        const totalSlides = slides.length;
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'previous');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('previous');
+                }
+            });
+
+            const progressPercentage = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = progressPercentage + '%';
+            slideNumber.innerText = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Inicializa
+        updateSlide();
+    </script>
+</body>
+</html>
