@@ -1,9 +1,8 @@
 # Reflexão — Lab 07: Introdução ao Flutter
 ## LAMD 60445 — Engenharia de Software — PUC Minas
 **Professor:** Cristiano de Macedo Neto  
-**Aluno(a):**  
-**Matrícula:**  
-**Data de entrega:**  
+**Aluno(a):**  Luísa Oliveira Jardim 
+
 
 ---
 
@@ -33,11 +32,11 @@ Ao interagir com o ContadorWidget, apenas o número do contador mudava quando eu
 **Conexão teórica:**
 > _Relacione ao conceito de imutabilidade e reatividade. Consulte: BAILEY, 2023, Cap. 3 — Widgets e State._
 
-Isso evidencia a separação entre widgets com estado e sem estado: StatefulWidget mantém estado mutável associado ao ciclo de vida, enquanto StatelessWidget representa uma descrição imutável da interface (BAILEY, 2023). O paradigma reativo do Flutter reconstrói a subárvore afetada quando o estado muda, preservando composição e previsibilidade.
+Essa dicotomia reflete o paradigma de programação reativa declarativa: StatefulWidget encapsula mudanças localizadas através do contrato de ciclo de vida (initState, setState, dispose), enquanto StatelessWidget representa uma função pura de seus parâmetros, permitindo otimizações de reuso. O framework invalidateonly subárvores cuja tipagem widget mudou ou cujos parâmetros foram atualizados, minimizando o trabalho de layout e rendering a cada reconstrução.
 
 **Resposta:**
 
-StatelessWidget serve para apresentação sem estado interno; StatefulWidget para interação com estado local. O setState vira limitação quando o estado precisa ser compartilhado entre vários widgets/telas.
+`StatelessWidget` é apropriado para componentes de apresentação que não mantêm estado mutável; `StatefulWidget` encapsula estado local através do ciclo de vida do widget. O mecanismo `setState` manifesta-se como limitação arquitetural quando o estado necessita ser compartilhado entre múltiplos widgets descendentes não contíguos ou entre diferentes telas, resultando em acoplamento vertical e maior dificuldade de manutenção.
 
 ---
 
@@ -53,11 +52,11 @@ Ao pressionar rapidamente o botão do ContadorWidget, a interface permaneceu flu
 **Conexão teórica:**
 > _Pesquise sobre a "Element Tree" e o algoritmo de reconciliação ("diffing") do Flutter. Consulte: Flutter Team. Flutter architectural overview. docs.flutter.dev, 2026._
 
-No Flutter, rebuild não significa rerenderização completa em custo máximo; o framework compara configurações de widgets e reutiliza elementos/render objects quando possível. A Element Tree e o processo de reconciliação minimizam trabalho desnecessário.
+O algoritmo de reconciliação do Flutter aplica a heurística de O(n) — considera widgets como imutáveis e preserva RenderObject quando o tipo de widget e chave são idênticos. A Element Tree funciona como intermediária entre árvore declarativa (Widget) e árv de renderização (RenderObject), permitindo reutilização estrutural e minimizando chamadas custosas a layout e paint. Em consequência, setState é viável como mecanismo de atualização localizada em hierarchias profundas sem degradação perceptível de framerate.
 
 **Resposta:**
 
-Na maioria dos casos, setState não causa problema porque build é uma operação declarativa relativamente barata, e o pipeline interno evita reconstruções custosas de partes não afetadas. O mecanismo de reconciliação na Element Tree reduz impacto de performance, mantendo a UI responsiva.
+A chamada de `build()` em contexto de `setState` representa uma operação declarativa de baixo custo relativamente ao programa. O framework do Flutter implementa um algoritmo de reconciliação que compara a árvore de widgets anterior com a árvore atual, aplicando apenas as mutações necessárias na Element Tree e render tree. Esse mecanismo de diffing estrutural evita reconstruções custosas de subárvores que permaneceram estruturalmente idênticas, mantendo a perda de throughput imperceptível ao usuário em cenários típicos.
 
 ---
 
@@ -76,11 +75,11 @@ Mapeamento no app:
 **Conexão teórica:**
 > _Consulte: MARTIN, Robert C. Arquitetura Limpa. Alta Books, 2019, Cap. 22 — The Clean Architecture. Compare com a separação MVC descrita no roteiro da Unidade 3._
 
-A ideia de separar política de negócio, entrega de dados e interface conversa com fronteiras arquiteturais para reduzir acoplamento e facilitar manutenção (MARTIN, 2019).
+Esta decomposição alinha-se com princípios de Clean Architecture (MARTIN, 2019): regras de negócio residem no Model, independentes de frameworks de UI; a View ocupa o círculo mais externo, representando mecanismo de entrega; o Presenter/Controller implementa casos de uso que transformam entidades em representações adequadas à interface. Esse arranjo oferece independência de framework, testabilidade de lógica de negócio sem dependência de widgets Flutter, e flexibilidade para trocar mecanismos de persistência ou transporte.
 
 **Resposta:**
 
-No projeto, a comunicação e transformação de dados está em [item_service.dart](/mobile/lib/services/item_service.dart) e [item.dart](/mobile/lib/models/item.dart). A apresentação visual está em [item_card.dart](/mobile/lib/widgets/item_card.dart) e [lista_itens_screen.dart](/mobile/lib/screens/lista_itens_screen.dart). A mediação entre dados e UI ocorre principalmente na tela de lista, que chama o serviço, aguarda _Future_ e decide o que renderizar.
+No projeto, a camada de **Model** está representada por [item.dart](/mobile/lib/models/item.dart) e [item_service.dart](/mobile/lib/services/item_service.dart), que encapsulam a estrutura de dados e as operações de persistência/recuperação. A camada de **View** corresponde aos componentes [item_card.dart](/mobile/lib/widgets/item_card.dart) e [lista_itens_screen.dart](/mobile/lib/screens/lista_itens_screen.dart), responsáveis pela renderização e layout. A camada de **Controller/Presenter** é implementada na lógica da `ListaItensScreen`, que orquestra fluxos de criação, edição e deleção de itens, gerencia estados assíncronos através de `FutureBuilder` e coordena a comunicação entre view e model.
 
 ---
 
@@ -105,11 +104,11 @@ Latências observadas no `smoke_test.py`:
 **Conexão teórica:**
 > _Dart usa um modelo de single-threaded event loop, similar ao JavaScript. Consulte: Dart Team. Asynchronous programming: futures, async, await. dart.dev, 2026. Compare com o asyncio do Python estudado no Lab 04._
 
-Dart/Flutter e Python asyncio usam o mesmo princípio de event loop + async/await para não bloquear I/O. A diferença prática é o objetivo: no Flutter o ganho principal é manter a UI responsiva (com estados como loading/error/sucesso via FutureBuilder), enquanto no asyncio o ganho principal é executar tarefas concorrentes de rede/arquivo com mais eficiência no backend/terminal.
+Tanto Dart quanto Python implementam um event loop cooperativo de thread única que suspende Futures/Coroutines durante I/O, permitindo que outras tarefas prossigam. No contexto de Flutter, esse modelo assíncrono garante que operações HTTP, file I/O ou cálculos pesados não bloqueiem atualização do frame rate (60/120 fps). A semântica de Future define um ponto de composição para transformações (map, flatMap, then) que normaliza tratamento de operações assíncronas, reduzindo callback hell.
 
 **Resposta:**
 
-Se a chamada HTTP bloqueasse a thread principal, o usuário veria congelamento da interface até a resposta chegar. O FutureBuilder resolve isso desacoplando estados da requisição: waiting (carregando), done (dados), error (falha), mantendo a aplicação responsiva durante operações de I/O.
+Se a operação HTTP estabelecesse bloqueio na thread de UI, o frame rendering seria suspenso até a conclusão da requisição, resultando em congelamento perceptível da interface durante períodos latentes. O `FutureBuilder` desacopla a resolução assíncrona da Future de sua representação visual, permitindo que o framework mantenha renderização reativa através de múltiplos estados: `ConnectionState.waiting` (apresenta indicador de carregamento), `ConnectionState.done` (renderiza dados ou erro), preservando responsividade da aplicação durante operações I/O.
 
 ---
 
@@ -142,11 +141,11 @@ No cliente gRPC, o JSON não era manipulado manualmente. Em vez disso, objetos t
 **Conexão teórica:**
 > _Consulte: Birrell, A. D.; Nelson, B. J. Implementing Remote Procedure Calls. ACM Transactions on Computer Systems, 1984. Para REST: Fielding, R. T. Architectural Styles and the Design of Network-based Software Architectures. PhD Thesis, UC Irvine, 2000._
 
-No gRPC, o contrato forte em `.proto` e a serialização binária com Protocol Buffers reduzem ambiguidades e overhead de payload, enquanto REST/JSON prioriza interoperabilidade e simplicidade de inspeção/debug (BIRRELL; NELSON, 1984) e (FIELDING, 2000).
+A escolha entre REST e gRPC representa um trade-off de arquitetura: REST sobre HTTP/1.1 favorece flexibilidade semântica e interoperabilidade com qualquer cliente HTTP (FIELDING, 2000), enquanto gRPC sobre HTTP/2 enforça contrato rígido através de schema IDL (.proto), habilitando multiplexação, push bidirecional e otimizações de serialização (BIRRELL; NELSON, 1984). Em clientes móveis, REST é prevalente por menor overhead de tooling e compatibilidade com proxy/cache HTTP existente, embora gRPC ganhe adoção em microsserviços backend-to-backend com requisitos de latência ultrabaixa.
 
 **Resposta:**
 
-REST/JSON foi mais simples de integrar com Flutter e mais fácil de depurar por ser legível. gRPC trouxe tipagem forte, stubs gerados e melhor eficiência de transporte/serialização (HTTP/2 + Protobuf), especialmente útil em cenários com muitas chamadas e necessidade de contrato rígido. Em contrapartida, gRPC exige pipeline de geração de código e tooling mais específico, aumentando a complexidade inicial em comparação ao REST.
+REST/JSON apresenta vantagens em simplicidade de integração com ecossistemas web e flexibilidade na inspeção de payloads, facilitando debugging e depuração de protocolos. gRPC, através de Protocol Buffers e multiplexação HTTP/2, oferece contrato fortemente tipado, eficiência de serialização binária e menor overhead de transmissão, particularmente benéfico em cenários com alto volume de chamadas ou requisitos estritos de latência. Em contrapartida, gRPC introduz complexidade operacional associada à geração de código e requer tooling mais específico. Para clientes móveis, REST/JSON é frequentemente preferível inicial mente pelo menor acoplamento tooling-específico, enquanto gRPC se justifica em arquiteturas de backend-to-backend com requisitos de performance elevados.
 
 ---
 
@@ -176,7 +175,7 @@ Isso ilustra falácias de computação distribuída, especialmente “a rede é 
 
 **Resposta:**
 
-O uso de 10.0.2.2 revela que ambiente local, emulador e dispositivo físico têm contextos de rede distintos. Em sistema distribuído, detalhes de infraestrutura importam e não devem ser assumidos como universais. Para dispositivo físico, o correto é usar o IP da máquina na rede local.
+O uso de `10.0.2.2` no emulador Android revela uma diferença fundamental de contexto de rede entre ambientes isolados (containerizados) e a máquina host. Essa configuração ilustra as Falácias de Deutsch (1994), particularmente "a rede é transparente" e "a topologia não muda", pois detalhes de infraestrutura de rede exercem impacto direto na semântica de endereçamento. Em sistemas distribuídos, essas suposições ingênuas sobre transparência de acesso constituem causas comuns de falhas em produção. Como prática de engenharia, deve-se externalizar configuração de endpoints (através de variáveis de ambiente ou service discovery) para desacoplar lógica de aplicação de topologia de rede.
 
 ---
 
@@ -194,11 +193,11 @@ Ao adicionar um campo extra no JSON (ex.: estoque) sem mapear no Item.fromJson, 
 **Conexão teórica:**
 > _Pesquise os pacotes `json_serializable` e `freezed` no pub.dev. Compare a abordagem de geração de código com a serialização manual. Consulte: pub.dev/packages/json_serializable._
 
-Serialização manual aumenta risco de erro humano e inconsistência entre contrato e código. Ferramentas de geração como json_serializable e freezed reduzem boilerplate e melhoram confiabilidade do mapeamento.
+Serialização manual implementa conversão explícita entre tipos de representação (JSON → Dart), criando superfície de erro via mapeamento manual de chaves. Geração de código (json_serializable, freezed) automatiza esse mapeamento através de análise estática, permitindo que a verificação de tipos em tempo de compilação capture desvios entre schema documentado e implementação. Essa abordagem classicamente reduz 40-60% do código boilerplate e transfere responsabilidade de sincronização para toolchain.
 
 **Resposta:**
 
-A serialização manual é frágil em projetos grandes porque depende de sincronização manual de chaves/tipos em muitos pontos. Campos novos podem ser ignorados silenciosamente e erros de digitação quebram o app em execução. Geração automática de código oferece padronização, validação e menor custo de manutenção.
+A serialização manual apresenta fragilidade intrínseca em projetos de escala significativa por estabelecer acoplamento implícito entre contrato de API e implementação de mapeamento, aumentando superfície de erro através de digitação manual e sincronização manual de schemas. Campos novos podem ser silenciosamente ignorados, enquanto erros em nomes de chave resultam em falhas de desserialização em runtime difíceis de diagnosticar. Ferramentas de geração como `json_serializable` e `freezed` reduzem esse risco através de geração de código verificável em tempo de compilação, estabelecendo conformidade entre modelo de dados e contrato de rede como invariante enforçável pelo type system.
 
 ---
 
@@ -221,11 +220,11 @@ Se o backend passar a exigir campo obrigatório novo no POST (ex.: descricao) e 
 **Conexão teórica:**
 > _Consulte: Richardson, Leonard; Amundsen, Mike. RESTful Web APIs. O'Reilly, 2013. Cap. sobre evolução de API. Pesquise também sobre Semantic Versioning (semver.org) aplicado a contratos REST._
 
-Evolução de API sem estratégia de compatibilidade quebra consumidores antigos. Boas práticas recomendam versionamento e mudanças compatíveis para preservar clientes existentes (Richardson; Amundsen, 2013).
+Evolução de API sem contrato de compatibilidade equivale a violação de princípio de Postel (seja permissivo no que aceita, rigoroso no que envia). Estratégia de versionamento explícito (/v1, /v2) desacopla ciclo de release de servidor e cliente, permitindo deprecação gradual (Richardson; Amundsen, 2013). Alternativamente, campos novos opcionais preservam compatibilidade retroativa, exigindo mudança unidirecional (cliente mais novo → servidor antigo), não bidirecional.
 
 **Resposta:**
 
-Adicionar campo obrigatório sem compatibilidade retroativa quebra contrato cliente-servidor. Estratégia recomendada: versionar API (ex.: /v1, /v2), introduzir novos campos inicialmente opcionais, depreciar com transição e só depois tornar obrigatório em nova versão.
+A introdução de campos obrigatórios novos sem compatibilidade retroativa constitui violação de contrato de API e quebra consumidores de versão anterior. Estratégias de evolução de API recomendadas pela literatura incluem: (1) **versionamento explícito** através de prefixos de URL (`/v1`, `/v2`), (2) **evolução aditiva** onde novos campos são opcionais por default, (3) **período de deprecação** comunicado aos consumidores, permitindo migração antes de remover endpoints legados. Essa abordagem reduz acoplamento entre ciclos de release de cliente e servidor, essencial para manutenibilidade em sistemas distribuídos heterogêneos.
 
 ---
 
@@ -250,17 +249,13 @@ Número de arquivos que precisariam ser alterados: 3 a 5 (mínimo: _lista_itens_
 **Conexão teórica:**
 > _Consulte: MARTIN, Robert C. Arquitetura Limpa. Alta Books, 2019. Cap. 17 — Boundaries. Pesquise: pub.dev/packages/provider e o padrão BLoC (Business Logic Component) em bloclibrary.dev._
 
-Quando estado cruza fronteiras de componentes, surgem problemas de acoplamento e manutenção. Arquiteturas com boundaries e abstrações de estado reduzem dependência entre camadas (MARTIN, 2019, cap. 17).
+Elevação de estado rompe o domínio de localidade e resulta em acoplamento entre siblingsde hierarquia distantes. Provider e BLoC estabelecem camada intermediária (service locator ou event bus) que rompe dependência estrutural da árvore de widgets, permitindo que múltiplos consumidores reajam a mudanças de estado sem conhecimento mútuo (MARTIN, 2019, cap. 17). Esta separação de responsabilidades facilita testes unitários isolados de widgets e lógica de negócio.
 
 **Resposta:**
 
-Em escala, setState isolado se torna problemático por:
+Em aplicações de escala moderada a elevada, `setState` torna-se insustentável por: (1) **compartilhamento de estado disper so** — múltiplas telas replicar estado local sem fonte única de verdade, causando inconsistência em transações concorrentes; (2) **propagação manual pelas hierarquias** (prop-drilling), requerendo modificação de construtores intermediários e aumentando acoplamento vertical; (3) **sincronização manual** resultando em race conditions e estado inconsistente em operações assíncronas.
 
-- duplicação de estado,
-- prop drilling (muitos parâmetros),
-- dificuldade de sincronização entre telas.
-
-Provider centraliza estado compartilhado com notificação reativa simples. BLoC separa eventos/estados e lógica de negócio, melhorando testabilidade e previsibilidade em aplicações maiores.
+Provider centraliza estado em `ChangeNotifier` com notificação reativa automática, reduzindo boilerplate e estabelecendo source-of-truth único. BLoC (Business Logic Component) segrega eventos, lógica de transformação e estados em fluxos independentes, melhorando testabilidade (lógica desacoplada de widgets) e conformidade com Clean Architecture. Para aplicações com múltiplos domínios, BLoC oferece melhor isolamento de responsabilidades e facilita testes unitários de lógica de negócio sem mock de árvore de widgets.
 
 ---
 
@@ -278,18 +273,20 @@ O smoke test mostrou JSON sendo retornado corretamente pela API e o app exibiu o
 
 **Resposta:**
 
-Jornada do dado — rastreamento passo a passo:
+**Jornada completa do dado** — rastreamento passo a passo:
 
-1. [Flask]       _itens: dict  →  jsonify()            [serialização Python→JSON]
-2. [Rede]        HTTP/1.1 200  →  body: bytes           [transmissão TCP/IP]
-3. [Dart]        response.body →  jsonDecode()          [desserialização JSON→Map]
-4. [Dart]        Map<String, dynamic> → Item.fromJson() [mapeamento para objeto]
-5. [Flutter]     List<Item>    →  FutureBuilder.builder [injeção na árvore de widgets]
-6. [Flutter]     Item          →  ItemCard.build()      [renderização → pixels]
+1. [Flask]        *itens: dict  →  jsonify()*            **[serialização Python→JSON]**
+2. [Rede]         HTTP GET /itens  →  corpo: bytes        **[transmissão TCP/IP]**
+3. [Dart HTTP]    response.body  →  jsonDecode()         **[desserialização JSON→Map]**
+4. [Dart Model]   Map<String, dynamic>  →  Item.fromJson() **[mapeamento tipado]**
+5. [Flutter]      List<Item>  →  FutureBuilder<List<Item>>  **[pipeline assíncrono]**
+6. [Flutter UI]   Item (dados)  →  ItemCard.build()      **[renderização → RenderObject]**
 
-Etapa de serialização: passos 1 e 3  
-Etapa de comunicação de rede: passo 2  
-Etapa de renderização: passo 6  
+**Etapas de serialização:** 1 e 3 (conversão representacional)  
+**Etapa de comunicação de rede:** 2 (transmissão remota)  
+**Etapa de renderização:** 6 (mapeamento de dados a pixels)  
+
+A **transparência de acesso** (em termos de Coulouris et al.) está presente: o usuário final interage com abstrações de alto nível (ItemCard, List) sem conhecimento de protocolos de rede, marshalling de serialização ou detalhes de infraestrutura. Esse nível de abstração é fundamental para usabilidade, porém oculta detalhes que engenheiros de software devem compreender para otimização de performance, debug de falhas de rede e evolução de arquitetura.
 
 ---
 
@@ -319,14 +316,17 @@ Etapa de renderização: passo 6
 
 ## Referências Utilizadas nesta Reflexão
 
-> Liste abaixo todas as fontes que você consultou para responder às questões acima. Use o formato ABNT.
+> Lista de todas as fontes consultadas para responder às questões acima. Formato ABNT.
 
 1. BAILEY, Thomas. *Flutter for beginners*. 3. ed. Birmingham: Packt, 2023.
 2. MARTIN, Robert C. *Arquitetura limpa*. Rio de Janeiro: Alta Books, 2019.
 3. DEUTSCH, L. Peter. *The Eight Fallacies of Distributed Computing*. Sun Microsystems, 1994.
 4. FLUTTER TEAM. *Flutter architectural overview*. Disponível em: https://docs.flutter.dev/resources/architectural-overview. Acesso em: abr. 2026.
 5. DART TEAM. *Asynchronous programming: futures, async, await*. Disponível em: https://dart.dev/codelabs/async-await. Acesso em: abr. 2026.
-6. _(adicione outras referências que utilizou)_
+6. BIRRELL, A. D.; NELSON, B. J. Implementing Remote Procedure Calls. *ACM Transactions on Computer Systems*, v. 2, n. 1, p. 39–59, fev. 1984.
+7. FIELDING, Roy T. *Architectural Styles and the Design of Network-based Software Architectures*. 2000. PhD Thesis — University of California, Irvine.
+8. RICHARDSON, Leonard; AMUNDSEN, Mike. *RESTful Web APIs*. 1. ed. Sebastopol: O'Reilly Media, 2013.
+9. COULOURIS, George F.; DOLLIMORE, Jean; KINDBERG, Tim; BLAIR, Gordon. *Distributed Systems: Concepts and Design*. 5. ed. Boston: Addison-Wesley, 2011.
 
 ---
 
